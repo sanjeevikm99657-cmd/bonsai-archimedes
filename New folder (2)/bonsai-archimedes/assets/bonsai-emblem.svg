@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="sun" cx="50%" cy="45%" r="45%">
+      <stop offset="0%" stop-color="#f7d794" />
+      <stop offset="100%" stop-color="#e58e26" />
+    </radialGradient>
+    <linearGradient id="water" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#74b9ff" />
+      <stop offset="100%" stop-color="#0984e3" />
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="#1e2b24" stroke="#d4af37" stroke-width="4"/>
+  <circle cx="64" cy="54" r="36" fill="url(#sun)" opacity="0.9"/>
+  <!-- Trunk -->
+  <path d="M52 104 C50 86, 68 78, 60 62 C55 52, 42 52, 44 42 C46 34, 62 36, 70 46 C78 56, 70 76, 76 104 Z" fill="#4a3222"/>
+  <!-- Foliage Pads -->
+  <ellipse cx="42" cy="40" rx="22" ry="11" fill="#2d6a4f"/>
+  <ellipse cx="40" cy="36" rx="16" ry="8" fill="#52b788"/>
+  <ellipse cx="76" cy="46" rx="20" ry="10" fill="#2d6a4f"/>
+  <ellipse cx="76" cy="42" rx="14" ry="7" fill="#52b788"/>
+  <ellipse cx="58" cy="27" rx="18" ry="9" fill="#40916c"/>
+  <!-- Water Spiral / Drop -->
+  <path d="M64 82 C54 94, 54 106, 64 106 C74 106, 74 94, 64 82 Z" fill="url(#water)"/>
+  <circle cx="61" cy="96" r="2.5" fill="#ffffff" opacity="0.8"/>
+</svg>

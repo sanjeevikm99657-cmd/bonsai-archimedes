@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bonsai Archimedes</title>
+  <link rel="icon" type="image/svg+xml" href="assets/bonsai-emblem.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div class="game-shell">
+      <!-- Game Canvas -->
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Bonsai Archimedes Game Canvas"></canvas>
+
+      <!-- In-Game HUD -->
+      <header id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-group hud-left">
+          <div class="hud-pill level-pill">
+            <span class="hud-label">LEVEL</span>
+            <span id="hudLevel" class="hud-value">1 · Peaceful Bonsai Garden</span>
+          </div>
+          <div class="hud-pill water-pill">
+            <span class="hud-label">CISTERN WATER</span>
+            <span class="hud-value">
+              <span id="hudCollected">0</span> / <span id="hudTarget">5</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div id="timerPill" class="hud-pill timer-pill">
+            <span class="hud-label">TIME</span>
+            <span id="hudTimer" class="hud-value">02:00</span>
+          </div>
+          <div class="hud-pill score-pill">
+            <span class="hud-label">SCORE</span>
+            <span id="hudScore" class="hud-value">0</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <button id="hudSoundBtn" class="btn btn-icon" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+          <button id="hudRestartBtn" class="btn btn-secondary btn-sm" title="Restart Level (R)">↻ Restart</button>
+          <button id="hudPauseBtn" class="btn btn-primary btn-sm" title="Pause Game (ESC)">❚❚ Pause</button>
+        </div>
+      </header>
+
+      <!-- Bottom Interactive Control Bar (In-Game) -->
+      <div id="controlBar" class="control-bar hidden">
+        <div class="control-cluster">
+          <button id="btnRotateLeft" class="btn btn-control" title="Rotate Counter-Clockwise (A)">⟲ Rotate (A)</button>
+          <button id="btnRotateRight" class="btn btn-control" title="Rotate Clockwise (D)">⟳ Rotate (D)</button>
+          <button id="btnSwitchMech" class="btn btn-control" title="Switch Mechanism (E)">⇄ Switch (E)</button>
+        </div>
+        <div class="control-hint" id="controlHint">
+          <span><strong>Arrows / Drag</strong>: Move</span>
+          <span><strong>A / D</strong>: Rotate</span>
+          <span><strong>SPACE</strong>: Release Water</span>
+          <span><strong>Rule</strong>: Bounce off stone walls before the cistern!</span>
+        </div>
+        <div class="control-cluster">
+          <button id="btnReleaseWater" class="btn btn-accent" title="Release Water Parcel (SPACE)">💧 Release Water (SPACE)</button>
+        </div>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <section id="mainMenu" class="overlay overlay-menu">
+        <div class="menu-card">
+          <div class="menu-header">
+            <img src="assets/bonsai-emblem.svg" alt="Bonsai Archimedes Crest" class="emblem" />
+            <div class="jp-subtitle">盆栽・アルキメデス</div>
+            <h1 class="game-title">BONSAI ARCHIMEDES</h1>
+            <p class="tagline">Lift sacred spring water across miniature terraces using Archimedes screw-pumps &amp; indirect stone rebounds.</p>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btnPlay" class="btn btn-primary btn-lg pulse-glow">▶ Play Garden</button>
+            <button id="btnInstructions" class="btn btn-secondary">📜 Instructions</button>
+            <button id="btnMenuSound" class="btn btn-secondary">🔊 Sound: ON</button>
+          </div>
+
+          <div class="level-select-section">
+            <h2 class="section-title">Select Terrace</h2>
+            <div class="level-cards">
+              <button class="level-card" data-level="0">
+                <div class="level-badge easy">Level 1 · Easy</div>
+                <h3>Peaceful Bonsai Garden</h3>
+                <p>1 Screw-Pump · 2 Bumpers · Target: 5</p>
+                <span class="level-best" id="bestLevel0">Best: —</span>
+              </button>
+              <button class="level-card" data-level="1">
+                <div class="level-badge medium">Level 2 · Medium</div>
+                <h3>Twisted Branch Challenge</h3>
+                <p>2 Screw-Pumps · Moving Knots · Target: 10</p>
+                <span class="level-best" id="bestLevel1">Best: —</span>
+              </button>
+              <button class="level-card" data-level="2">
+                <div class="level-badge hard">Level 3 · Hard</div>
+                <h3>Master of Bonsai Archimedes</h3>
+                <p>3 Pumps · 5 Bumpers · Growing Knots · Target: 15</p>
+                <span class="level-best" id="bestLevel2">Best: —</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions Modal -->
+      <section id="instructionsModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="instructionsHeading">
+        <div class="modal-card">
+          <h2 id="instructionsHeading">How to Play Bonsai Archimedes</h2>
+          <div class="instructions-grid">
+            <div class="inst-box">
+              <h3>💧 Core Rule: Indirect Rebound</h3>
+              <p>Water parcels <strong>cannot</strong> enter the upper cistern directly from a screw-pump. Every parcel must <strong>bounce off at least one angled stone bumper wall</strong> (turning luminous golden-aqua) before entering the cistern!</p>
+            </div>
+            <div class="inst-box">
+              <h3>🌀 Archimedes Screw-Pumps</h3>
+              <p>Release water into the lower channels, guide it into the glowing intake of a screw-pump, and aim the dotted water arc toward angled stone bumpers. Avoid dangerous <strong>overgrowing branch knots</strong>.</p>
+            </div>
+            <div class="inst-box">
+              <h3>⌨️ Keyboard Controls</h3>
+              <ul>
+                <li><strong>A / D</strong> — Rotate selected screw-pump</li>
+                <li><strong>Arrow Keys</strong> — Move selected pump along its terrace</li>
+                <li><strong>SPACE</strong> — Release a water parcel</li>
+                <li><strong>E</strong> — Switch between mechanisms</li>
+                <li><strong>R</strong> — Restart level &nbsp;|&nbsp; <strong>ESC</strong> — Pause</li>
+              </ul>
+            </div>
+            <div class="inst-box">
+              <h3>🖱️ Mouse Controls</h3>
+              <ul>
+                <li><strong>Click</strong> a screw-pump to select it</li>
+                <li><strong>Drag</strong> a pump to reposition it</li>
+                <li><strong>Drag the rotation ring</strong> or click <strong>Rotate</strong> buttons to aim</li>
+                <li><strong>Click</strong> a bamboo water spout or <strong>Release Water</strong> button</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button id="btnCloseInstructions" class="btn btn-primary">Got It</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pauseOverlay" class="overlay hidden">
+        <div class="modal-card compact-card">
+          <div class="jp-subtitle">休憩 · PAUSED</div>
+          <h2>Garden at Rest</h2>
+          <p class="modal-sub">Take a breath among the pines, or adjust your strategy.</p>
+          <div class="stack-buttons">
+            <button id="btnResume" class="btn btn-primary btn-lg">▶ Resume</button>
+            <button id="btnPauseRestart" class="btn btn-secondary">↻ Restart Level</button>
+            <button id="btnPauseInstructions" class="btn btn-secondary">📜 Instructions</button>
+            <button id="btnPauseSound" class="btn btn-secondary">🔊 Sound: ON</button>
+            <button id="btnPauseMenu" class="btn btn-ghost">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameOverOverlay" class="overlay hidden">
+        <div class="modal-card compact-card fail-card">
+          <div class="jp-subtitle">枯渇 · LEVEL FAILED</div>
+          <h2>Level Failed</h2>
+          <p id="failReason" class="modal-sub">The garden timer expired before the cistern was filled.</p>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <span class="stat-label">Collected</span>
+              <span id="failCollected" class="stat-val">0 / 5</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Score</span>
+              <span id="failScore" class="stat-val">0</span>
+            </div>
+          </div>
+          <div class="stack-buttons">
+            <button id="btnRetry" class="btn btn-primary btn-lg">↻ Retry Level</button>
+            <button id="btnFailMenu" class="btn btn-ghost">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Victory Overlay (Levels 1 & 2) -->
+      <section id="victoryOverlay" class="overlay hidden">
+        <div class="modal-card compact-card victory-card">
+          <div class="jp-subtitle">達成 · HARMONY RESTORED</div>
+          <h2>Level Completed!</h2>
+          <p id="victorySubtitle" class="modal-sub">The upper cistern overflows with tranquil spring water.</p>
+          <div class="stats-grid three-col">
+            <div class="stat-item">
+              <span class="stat-label">Total Score</span>
+              <span id="vicScore" class="stat-val">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Time Remaining</span>
+              <span id="vicTime" class="stat-val">00:00</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Water Efficiency</span>
+              <span id="vicEfficiency" class="stat-val">100%</span>
+            </div>
+          </div>
+          <div class="stack-buttons">
+            <button id="btnNextLevel" class="btn btn-primary btn-lg">Next Level →</button>
+            <button id="btnVicReplay" class="btn btn-secondary">↻ Replay Level</button>
+            <button id="btnVicMenu" class="btn btn-ghost">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Victory Overlay (After Level 3) -->
+      <section id="finalVictoryOverlay" class="overlay hidden">
+        <div class="modal-card final-victory-card">
+          <div class="petal-banner" aria-hidden="true">🌸 🎋 💧 🎋 🌸</div>
+          <div class="jp-subtitle">盆栽アルキメデスの達人</div>
+          <h2 class="master-title">MASTER OF BONSAI ARCHIMEDES!</h2>
+          <p class="modal-sub">You conquered all three terraces, tamed the overgrowing branch knots, and mastered the art of hydraulic rebounds.</p>
+          <div class="stats-grid three-col">
+            <div class="stat-item">
+              <span class="stat-label">Total Score</span>
+              <span id="finalScore" class="stat-val">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Time Remaining</span>
+              <span id="finalTime" class="stat-val">00:00</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Water Efficiency</span>
+              <span id="finalEfficiency" class="stat-val">100%</span>
+            </div>
+          </div>
+          <div class="stack-buttons row-buttons">
+            <button id="btnFinalReplay" class="btn btn-secondary btn-lg">↻ Replay Level 3</button>
+            <button id="btnFinalMenu" class="btn btn-primary btn-lg">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
